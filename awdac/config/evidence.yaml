@@ -1,0 +1,8 @@
+{
+  "direction": 1,
+  "features": [
+    "size",
+    "constraints"
+  ],
+  "tolerance": 0
+}
