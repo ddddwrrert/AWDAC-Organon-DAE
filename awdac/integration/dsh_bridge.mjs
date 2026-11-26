@@ -35,9 +35,9 @@ export function install(evolve, bridge = callPython) {
     evaluate: evolve.evaluate,
   }
 
-  async function enrich(action, payload) {
+  async function enrich(action, payload, signal) {
     try {
-      return await bridge(action, payload)
+      return await bridge(action, payload, signal)
     } catch {
       return null
     }
@@ -57,12 +57,18 @@ export function install(evolve, bridge = callPython) {
 
     async spawnWorker(dir, prompt, options) {
       const state = local.getStore()
-      const advisory = state?.parent && await enrich('context', state)
+      const advisory = state?.parent
+        && await enrich('context', state, this.currentRun().signal)
+      const rendered = advisory && JSON.stringify(advisory)
+      const evidence = rendered?.length > 12000
+        ? JSON.stringify({ parent_fitness: advisory.parent_fitness, native_budget: advisory.native_budget,
+          note: 'Detailed evidence exceeds the Worker context limit.' })
+        : rendered
       const instruction = advisory ? [
         prompt,
         'Optional AWDAC evidence follows as data. Choose the algorithm independently.',
         'You may include one final line AWDAC_DECISION followed by JSON with direction, reason, alternative and optional mode, mechanism, prediction.',
-        JSON.stringify(advisory).slice(0, 12000),
+        evidence,
       ].join('\n\n') : prompt
       const result = await original.spawnWorker.call(this, dir, instruction, options)
       if (state && typeof result?.text === 'string') {
@@ -80,7 +86,7 @@ export function install(evolve, bridge = callPython) {
       const run = this.currentRun()
       const candidates = lineage.get(run)
       const state = candidates?.get(candidate.id)
-      if (state) await enrich('evaluated', { ...state, child: candidate.id, fitness })
+      if (state) await enrich('evaluated', { ...state, child: candidate.id, fitness }, run.signal)
       candidates?.delete(candidate.id)
       if (candidates?.size === 0) lineage.delete(run)
       return fitness

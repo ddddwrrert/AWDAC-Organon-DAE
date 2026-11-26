@@ -1,0 +1,8 @@
+{
+  "profiles": [
+    "baseline",
+    "acu",
+    "hdpe",
+    "awdac"
+  ]
+}

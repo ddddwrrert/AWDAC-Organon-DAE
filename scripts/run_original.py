@@ -24,7 +24,7 @@ from awdac.memory.memory_index import Memory
 from scripts.run_awdac import ROOT
 
 
-def native_bridge(action, payload):
+def native_bridge(action, payload, *, replay=False):
     root = Path(payload["root"]).resolve()
     task = Path(payload["task"]).resolve()
     if root != task / "run":
@@ -35,7 +35,11 @@ def native_bridge(action, payload):
     listener = Listener(
         Memory(
             os.environ.get(
-                "AWDAC_MEMORY", ROOT / "runtime" / "memory" / "native.sqlite"
+                "AWDAC_REPLAY_MEMORY" if replay else "AWDAC_MEMORY",
+                ROOT
+                / "runtime"
+                / "memory"
+                / ("replay.sqlite" if replay else "native.sqlite"),
             )
         ),
         config,
@@ -148,6 +152,7 @@ def main():
                             "child": row["id"],
                             "fitness": row.get("fitness"),
                         },
+                        replay=True,
                     )
                 )
     elif args.inspect_run:

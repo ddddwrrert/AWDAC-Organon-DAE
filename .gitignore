@@ -3,7 +3,10 @@ __pycache__/
 .pytest_cache/
 .venv/
 node_modules/
-runtime/
+/runtime/**
+!/runtime/*/
+!/runtime/README.md
+!/runtime/*/README.md
 *.sqlite
 *.sqlite-*
 .env

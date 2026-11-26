@@ -11,6 +11,26 @@ python -B -m unittest discover -s tests -v
 
 Mock 以两次候选分配验证数据流，基线免费。Mock 分数模拟算法工作量，不能用于估计真实收益。ACU 针对 Python AST，非 Python / 解析失败记录未知。编译、运行、正确性诊断只消费正式评价已经提供的状态，缺失时标记未知。缓存默认为 Mock 使用，仅复用完整条件匹配且确定的成功证据。缓存不改变候选分配、计费、评价或存活决策。
 
+## 实验与运行产物
+
+`experiments/` 中有五份可执行配置。使用同一个确定性 Mock 后端，每个配置计两次候选分配。
+
+| 配置 | 行为 |
+| --- | --- |
+| `baseline` | 仅运行 Mock 后端 |
+| `acu` | 启用 ACU，关闭 HDPE |
+| `hdpe` | 启用 HDPE，关闭 ACU |
+| `awdac` | 同时启用 ACU 和 HDPE |
+| `ablation` | 运行上述四组并写入汇总 |
+
+```text
+python -B -m scripts.run_ablation --profile baseline
+python -B -m scripts.run_ablation --profile ablation
+python -B -m scripts.compare_results runtime/reports/baseline.json runtime/reports/awdac.json
+```
+
+`runtime/` 跟踪各目录的用途说明。执行后会在其中生成 Seed 证据、能力画像、运行摘要、报告和按配置隔离的 SQLite 数据库。报告与 JSON 摘要每次运行更新，数据库保留历史。实时 DSH 和历史回放使用独立的数据库。使用 `--runtime` 可指定另一处实验输出目录。
+
 ## 真实 Organon 接口映射
 
 - `Organon_original/` 是原版源码快照，用于审阅和完整性检查。按其 README 在独立的可写环境配置 Linux、DSH、Node、pnpm、模型和任务，原版主循环及配置留在快照内。

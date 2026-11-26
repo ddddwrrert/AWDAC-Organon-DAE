@@ -26,11 +26,13 @@ def native_evidence(raw, scope):
         else None
     )
     output_ok = metrics.get("is_correct")
+    if not isinstance(output_ok, bool):
+        output_ok = None
     if judge == "ACCEPTED":
         compile_ok, run_ok, output_ok = True, True, True
     elif judge in {"WRONG_ANSWER", "PRESENTATION_ERROR"}:
         compile_ok, run_ok, output_ok = True, True, False
-    elif output_ok is True:
+    elif compile_ok is None and run_ok is None and output_ok is True:
         compile_ok, run_ok = True, True
     return {
         "scope": scope,

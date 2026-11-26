@@ -85,6 +85,7 @@ class MockBackend:
             "backend": "mock",
             "budget_used": 2,
             "winner": parent["id"],
+            "winner_score": sum(row["score"] for row in parent["evaluation"]["rows"]),
             "reports": reports,
         }
 
@@ -114,7 +115,10 @@ class MockBackend:
 
 def demo(directory, overrides=None):
     config = load_config(ROOT / "awdac" / "config")
-    config["awdac"].update(overrides or {})
+    switches = dict(overrides or {})
+    if not switches.pop("enabled", True):
+        return run(MockBackend(), None)
+    config["awdac"].update(switches)
     return run(MockBackend(), Listener(Memory(directory / "memory.sqlite"), config))
 
 
@@ -123,9 +127,17 @@ def main():
     parser.add_argument(
         "--output", type=Path, default=ROOT / "runtime" / "reports" / "mock.json"
     )
+    parser.add_argument("--memory-dir", type=Path)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    result = demo(args.output.parent.parent / "memory")
+    memory_dir = args.memory_dir
+    if memory_dir is None:
+        memory_dir = (
+            args.output.parent.parent / "memory"
+            if args.output.parent.name == "reports"
+            else args.output.parent / "memory"
+        )
+    result = demo(memory_dir)
     args.output.write_text(
         json.dumps(result, indent=2, allow_nan=False), encoding="utf-8"
     )

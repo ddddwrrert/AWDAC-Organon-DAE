@@ -8,6 +8,7 @@ def compare(left, right):
         {
             "backend": run["backend"],
             "budget_used": run["budget_used"],
+            "winner_score": run.get("winner_score"),
             "paired_means": [
                 report["seed_evidence"]["uncertainty"]["mean"]
                 for report in run["reports"]
@@ -24,7 +25,10 @@ def main():
     print(
         json.dumps(
             compare(
-                *(json.loads(path.read_text(encoding="utf-8")) for path in args.reports)
+                *(
+                    json.loads(path.read_text(encoding="utf-8-sig"))
+                    for path in args.reports
+                )
             ),
             indent=2,
         )

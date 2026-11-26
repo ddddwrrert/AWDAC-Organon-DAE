@@ -2,6 +2,7 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from awdac.integration.evaluation_adapter import native_evidence
 from awdac.integration.organon_adapter import inspect_run
 from awdac.memory.memory_index import Memory
 from scripts.run_awdac import demo
@@ -27,3 +28,10 @@ class Integration(unittest.TestCase):
             for name in ("c000000", "c000001", "invalid"):
                 (root / "candidates" / name).mkdir(parents=True)
             self.assertEqual(inspect_run(root)["budget"]["used"], 1)
+
+    def test_native_timeout_is_not_overwritten_by_correctness(self):
+        evaluation = native_evidence(
+            {"metrics": {"timeout": True, "is_correct": True}}, {}
+        )
+        self.assertIs(evaluation["run_ok"], False)
+        self.assertEqual(evaluation["rows"], [])
